@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NovaTrend | Discover products you’ll love</title>
+<style>
+:root{--ink:#111;--bg:#fff;--soft:#F8F9FA;--hot:#FF6B35;--ok:#22C55E}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif;color:#1A1A1A;background:var(--bg)}
+a{color:inherit;text-decoration:none}
+.w{width:min(1320px,92%);margin:auto}
+.bar{background:var(--ink);color:#fff;text-align:center;padding:8px;font-size:14px}
+header{position:sticky;top:0;z-index:5;background:#ffffffd9;backdrop-filter:blur(14px);border-bottom:1px solid #eee}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;flex-wrap:wrap}
+nav b{font-size:24px;letter-spacing:-1px}nav div{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:11px 24px;border-radius:99px;transition:.2s;display:inline-block}
+button:hover,.btn:hover{background:var(--hot);border-color:var(--hot)}
+.alt{background:transparent;color:var(--ink)}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;padding:80px 0}
+h1{font-size:clamp(42px,6vw,84px);line-height:1;letter-spacing:-3px;margin-bottom:20px}
+h2{font-size:clamp(28px,3vw,42px);letter-spacing:-1px;margin:64px 0 24px}
+.show{height:440px;border-radius:32px;background:radial-gradient(circle at 30% 25%,#ffd0bd,var(--hot) 45%,#7a2208);display:grid;place-items:center;font-size:150px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px}
+.tile{background:var(--soft);border-radius:20px;padding:20px;transition:.25s}
+.tile:hover{transform:translateY(-4px);box-shadow:0 16px 36px #0001}
+.pic{font-size:90px;text-align:center;padding:30px 0}
+.tile button{padding:7px 16px;margin-top:8px}
+s{color:#888;margin-left:8px}
+.sale{background:var(--ink);color:#fff;border-radius:32px;padding:48px;text-align:center;margin-top:64px}
+#clock{font-size:48px;font-variant-numeric:tabular-nums;color:var(--hot)}
+details{border-bottom:1px solid #ddd;padding:16px 0}summary{cursor:pointer;font-weight:600}
+input,select{font:inherit;padding:12px 18px;border:1px solid #ccc;border-radius:99px;max-width:100%}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+footer{background:var(--soft);margin-top:80px;padding:48px 0}footer a{display:block}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ok);color:#06240f;padding:10px 22px;border-radius:99px;display:none}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:40px 0}.show{height:300px}}
+</style></head><body>
+<div class="bar">Free worldwide shipping on orders over $50</div>
+<header><nav class="w"><a href="#home"><b>NovaTrend</b></a>
+<div><a href="#home">Home</a><a href="#shop">Shop</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+<div><a href="#wishlist">♡ <span id="wc">0</span></a><a href="#cart">🛒 <span id="cc">0</span></a></div></nav></header>
+<main class="w" id="app"></main>
+<footer><div class="w grid">
+<div><b>NovaTrend</b><p>Trending products for modern living.</p></div>
+<div><a href="#shop">Shop all</a><a href="#wishlist">Wishlist</a><a href="#cart">Cart</a></div>
+<div><a href="#contact">Contact us</a><a href="#about">About us</a></div>
+<div>© 2026 NovaTrend</div></div></footer>
+<div id="toast" role="status"></div>
+<script>
+// Edit your products here: name, category, price, old price, icon
+const P=[["Aero Runner","Fitness",89,120,"👟"],["Pulse Headphones","Electronics",149,199,"🎧"],["Glow Serum","Beauty",32,45,"🧴"],["Everyday Jacket","Fashion",110,150,"🧥"],["Halo Lamp","Home Decor",64,80,"💡"],["City Backpack","Accessories",75,95,"🎒"],["Smart Watch","Electronics",199,249,"⌚"],["Sun Shades","Accessories",40,60,"🕶️"]];
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}};
+let cart=load('cart'),wish=load('wish'),cat='All',q='',end=Date.now()+86400000;
+const $=s=>document.querySelector(s);
+function save(msg){try{localStorage.cart=JSON.stringify(cart);localStorage.wish=JSON.stringify(wish)}catch{}
+ $('#cc').textContent=cart.length;$('#wc').textContent=wish.length;
+ if(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',1500)}}
+const card=i=>{const[n,c,p,o,e]=P[i];return `<div class="tile"><div class="pic">${e}</div><h3>${n}</h3><p>${c}</p><p><b>$${p}</b><s>$${o}</s></p><button onclick="add(${i})">Add to cart</button> <button class="alt" aria-label="Save ${n}" onclick="like(${i})">♡</button></div>`};
+const grid=ids=>`<div class="grid">${ids.map(card).join('')||'<p>Nothing here yet. <a href="#shop"><u>Browse the shop</u></a></p>'}</div>`;
+function add(i){cart.push(i);save('Added to cart')}
+function like(i){if(!wish.includes(i))wish.push(i);save('Saved to wishlist')}
+function drop(k){cart.splice(k,1);save();render()}
+function results(){$('#res').innerHTML=grid([...P.keys()].filter(i=>(cat=='All'||P[i][1]==cat)&&P[i][0].toLowerCase().includes(q.toLowerCase())))}
+function pick(c){cat=c;location.hash='shop';render()}
+const cats=[...new Set(P.map(p=>p[1]))];
+const total=()=>cart.reduce((a,i)=>a+P[i][2],0);
+const pages={
+home:()=>`<section class="hero"><div><h1>Discover products you’ll love</h1><p>Shop the latest trending products curated for modern lifestyles.</p><div class="row"><a class="btn" href="#shop">Shop now</a><a class="btn alt" href="#shop">Explore collection</a></div></div><div class="show">🎧</div></section>
+<div class="grid">${["Free shipping","Secure payments","Easy returns","24/7 support"].map(x=>`<div class="tile"><b>✓ ${x}</b></div>`).join('')}</div>
+<h2>Shop by category</h2><div class="row">${cats.map(c=>`<button class="alt" onclick="pick('${c}')">${c}</button>`).join('')}</div>
+<h2>New arrivals</h2>${grid([0,1,2,3])}
+<div class="sale"><h2 style="margin:0">Flash sale ends in</h2><div id="clock"></div><a class="btn" href="#shop">Shop sale</a></div>
+<h2>Best sellers</h2>${grid([4,5,6,7])}
+<h2>Questions</h2>${[["How long is shipping?","Add your delivery times here."],["Can I return an item?","Add your return policy here."],["How can I pay?","Add your payment methods here."]].map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}
+<h2>Get deals and new arrivals</h2><form class="row" onsubmit="event.preventDefault();save('Demo only: email not stored');this.reset()"><input type="email" required placeholder="Email address"><button>Subscribe</button></form>`,
+shop:()=>`<h2>Shop</h2><div class="row"><input placeholder="Search products" value="${q}" oninput="q=this.value;results()"><select onchange="cat=this.value;results()">${['All',...cats].map(c=>`<option ${c==cat?'selected':''}>${c}</option>`).join('')}</select></div><div id="res"></div>`,
+wishlist:()=>`<h2>Wishlist</h2>${grid(wish)}`,
+cart:()=>`<h2>Your cart</h2>${cart.map((i,k)=>`<div class="row"><span>${P[i][4]} ${P[i][0]}: $${P[i][2]}</span><button class="alt" onclick="drop(${k})">Remove</button></div>`).join('')||'<p>Your cart is empty.</p>'}<h3>Total: $${total()}</h3>${cart.length?'<div class="row"><a class="btn" href="#checkout">Checkout</a></div>':''}`,
+checkout:()=>`<h2>Checkout</h2><p>Total: $${total()}. This is a demo, so no payment is taken.</p><form class="row" onsubmit="event.preventDefault();cart=[];save('Demo order complete');location.hash='home'"><input required placeholder="Full name"><input required placeholder="Delivery address"><button>Place demo order</button></form>`,
+about:()=>`<h2>About NovaTrend</h2><p>Tell your brand story and mission here.</p>`,
+contact:()=>`<h2>Contact us</h2><p>Add your email, phone number and address here.</p>`};
+function render(){const h=location.hash.slice(1);$('#app').innerHTML=(pages[h]||pages.home)();if(h=='shop')results();scrollTo(0,0)}
+setInterval(()=>{const c=$('#clock');if(!c)return;const s=Math.max(0,Math.floor((end-Date.now())/1000));c.textContent=[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':')},500);
+onhashchange=render;render();save();
+</script></body></html>
